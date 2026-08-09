@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengumuman OSIM MAN 1 Kolaka Utara</title>
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase SDK Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #40916c;
+            --accent-light: #52b788;
+            --bg-light: #d8f3dc;
+            --bg-main: #f0f7f4;
+            --danger: #e63946;
+            --danger-light: #ffccd5;
+            --text-dark: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden; /* Mencegah layar bergeser ke kanan/kiri */
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Fix */
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 15px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .logo-clickable {
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .logo-clickable:active {
+            transform: scale(0.9);
+        }
+
+        .header-text {
+            text-align: center;
+            flex: 1;
+            min-width: 0; /* Mencegah teks meluap dari flex container */
+        }
+
+        .header-text h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+
+        .header-text h2 {
+            font-size: 0.8rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        /* Main Container Fix */
+        .main-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 20px auto 30px;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 15px;
+            box-shadow: 0 8px 20px rgba(45, 106, 79, 0.08);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .card-title {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .card-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: var(--accent-light);
+            margin: 6px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--primary-light);
+            font-size: 0.85rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--bg-light);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #fbfdfb;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(64, 145, 108, 0.15);
+            background-color: #fff;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-light);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        /* Result Box */
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .result-box.lulus {
+            background-color: #e8f5e9;
+            border: 2px solid var(--accent-light);
+            color: var(--primary);
+        }
+
+        .result-box.tidak-lulus {
+            background-color: #ffebee;
+            border: 2px solid #ef9a9a;
+            color: #c62828;
+        }
+
+        .result-box.not-found {
+            background-color: #fff8e1;
+            border: 2px solid #ffe082;
+            color: #f57f17;
+            text-align: center;
+        }
+
+        .result-header {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .result-detail {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .result-detail p {
+            margin-bottom: 5px;
+        }
+
+        /* Admin Section Responsive Fix */
+        .admin-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .admin-grid .full-width {
+                grid-column: span 2;
+            }
+            .logo {
+                width: 70px;
+                height: 70px;
+            }
+            .header-text h1 {
+                font-size: 1.3rem;
+            }
+            .header-text h2 {
+                font-size: 0.95rem;
+            }
+            .card {
+                padding: 25px;
+            }
+        }
+
+        /* Table Responsive */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            min-width: 480px; /* Supaya tabel tidak ciut di HP */
+        }
+
+        th, td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Badge Status */
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-lulus {
+            background-color: var(--bg-light);
+            color: var(--primary);
+        }
+
+        .badge-tidak {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .class-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin: 3px;
+            font-size: 0.8rem;
+            border: 1px solid #cbd5e1;
+        }
+
+        .class-tag i {
+            cursor: pointer;
+            color: var(--danger);
+        }
+
+        /* Modal Authentication */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header dengan Logo 2 (Bisa diklik 3x) -->
+    <header>
+        <div class="header-container">
+            <img src="logo1.png" alt="Logo Kemenag" class="logo">
+            <div class="header-text">
+                <h1>OSIM MAN 1 KOLAKA UTARA</h1>
+                <h2>Portal Pengumuman Seleksi</h2>
+            </div>
+            <!-- Klik 3x cepat pada Logo 2 untuk Buka Admin -->
+            <img src="logo2.png" alt="Logo OSIM" class="logo logo-clickable" id="logo2" onclick="handleLogo2Click()" title="Klik 3x untuk Admin">
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- ================= MODE SISWA (PUBLIC) ================= -->
+        <div id="publicSection">
+            <div class="card">
+                <h2 class="card-title">Cek Status Seleksi OSIM</h2>
+                
+                <form id="checkForm" onsubmit="event.preventDefault(); cekPengumuman();">
+                    <div class="form-group">
+                        <label for="searchNama"><i class="fa-solid fa-user"></i> Nama Lengkap</label>
+                        <input type="text" id="searchNama" class="form-control" placeholder="Masukkan nama sesuai pendaftaran" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="searchKelas"><i class="fa-solid fa-chalkboard-user"></i> Pilih Kelas</label>
+                        <select id="searchKelas" class="form-control" required>
+                            <option value="" disabled selected>-- Memuat Daftar Kelas... --</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-magnifying-glass"></i> Cek Hasil Pengumuman
+                    </button>
+                </form>
+
+                <!-- Box Hasil -->
+                <div id="resultBox" class="result-box">
+                    <div id="resultHeader" class="result-header"></div>
+                    <div id="resultBody" class="result-detail"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODE ADMIN (TERSEMBUNYI) ================= -->
+        <div id="adminSection" class="admin-section">
+            <div class="card" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3 style="color: var(--primary); font-size: 1.05rem;"><i class="fa-solid fa-sliders"></i> Admin Panel OSIM</h3>
+                    <p style="font-size: 0.75rem; color: #64748b;">Kelola data peserta & pilihan kelas</p>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                    <button class="btn btn-sm btn-primary" onclick="seedSampleData()"><i class="fa-solid fa-database"></i> Isi Contoh</button>
+                    <button class="btn btn-sm btn-danger" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+
+                <!-- Form Tambah/Edit Peserta -->
+                <div class="card">
+                    <h3 id="formPesertaTitle" style="color: var(--primary); font-size: 0.95rem; margin-bottom: 12px;">
+                        <i class="fa-solid fa-user-plus"></i> Tambah / Edit Peserta
+                    </h3>
+                    <form id="pesertaForm" onsubmit="event.preventDefault(); simpanPeserta();">
+                        <input type="hidden" id="editPesertaId" value="">
+
+                        <div class="form-group">
+                            <label>Nama Siswa</label>
+                            <input type="text" id="adminNama" class="form-control" placeholder="Nama Lengkap" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Kelas</label>
+                            <select id="adminKelas" class="form-control" required>
+                                <option value="" disabled selected>-- Pilih Kelas --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status Seleksi</label>
+                            <select id="adminStatus" class="form-control" required>
+                                <option value="LULUS">LULUS</option>
+                                <option value="TIDAK LULUS">TIDAK LULUS</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Catatan / Jabatan (Opsional)</label>
+                            <input type="text" id="adminCatatan" class="form-control" placeholder="Contoh: Divisi Keagamaan / Pengurus">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="btnSimpanPeserta">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Data Peserta
+                        </button>
+                        <button type="button" class="btn btn-danger" id="btnBatalEdit" style="display: none; margin-top: 8px; width: 100%;" onclick="resetFormPeserta()">
+                            Batal Edit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Form Kelola Kelas -->
+                <div class="card">
+                    <h3 style="color: var(--primary); font-size: 0.95rem; margin-bottom: 12px;">
+                        <i class="fa-solid fa-list-check"></i> Kelola Pilihan Kelas
+                    </h3>
+                    <form onsubmit="event.preventDefault(); tambahKelas();" style="display: flex; gap: 6px; margin-bottom: 12px;">
+                        <input type="text" id="inputKelasBaru" class="form-control" placeholder="Misal: X-1, XI IPA 1" required>
+                        <button type="submit" class="btn btn-primary" style="width: auto; whitespace: nowrap;">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </form>
+
+                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--primary-light);">Daftar Kelas Aktif:</label>
+                    <div id="classListContainer" style="margin-top: 6px;">
+                        <!-- Tag Kelas Dimuat Disini -->
+                    </div>
+                </div>
+
+                <!-- Tabel Data Peserta -->
+                <div class="card full-width">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        <h3 style="color: var(--primary); font-size: 0.95rem;"><i class="fa-solid fa-users"></i> Daftar Peserta Seleksi</h3>
+                        <input type="text" id="tableSearch" class="form-control" style="max-width: 200px;" placeholder="Cari nama..." onkeyup="filterTabelPeserta()">
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Status</th>
+                                    <th>Catatan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pesertaTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: #94a3b8;">Memuat data dari Firebase...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-content">
+            <h3 style="color: var(--primary); margin-bottom: 8px; font-size: 1.1rem;"><i class="fa-solid fa-lock"></i> Login Admin</h3>
+            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">Masukkan Kata Sandi Admin</p>
+            <input type="password" id="adminPassword" class="form-control" placeholder="Kata Sandi Admin" style="margin-bottom: 12px;" onkeypress="if(event.key === 'Enter') verifyAdmin()">
+            <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary" onclick="verifyAdmin()"><i class="fa-solid fa-key"></i> Masuk</button>
+                <button class="btn btn-danger" onclick="closeAdminModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 OSIM MAN 1 Kolaka Utara. Terhubung dengan Firebase Database.
+    </footer>
+
+    <!-- SCRIPT FIREBASE & UTILITAS -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM1ZNUdgDsxG0a4AE4_3voeIM9UTgXs5w",
+            authDomain: "cbt-key-suite.firebaseapp.com",
+            databaseURL: "https://cbt-key-suite-default-rtdb.asia-southeast1.firebasedatabase.app",
+            storageBucket: "cbt-key-suite.firebasestorage.app",
+            messagingSenderId: "646851767976",
+            appId: "1:646851767976:web:e65faf7f052caadcef5c9d"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let globalKelas = [];
+        let globalPeserta = {};
+        let isAdminLoggedIn = false;
+
+        let logo2Clicks = 0;
+        let logo2Timer = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            listenKelas();
+            listenPeserta();
+        });
+
+        // Deteksi 3x Klik pada Logo 2
+        function handleLogo2Click() {
+            logo2Clicks++;
+            if (logo2Clicks === 1) {
+                logo2Timer = setTimeout(() => {
+                    logo2Clicks = 0;
+                }, 800);
+            } else if (logo2Clicks === 3) {
+                clearTimeout(logo2Timer);
+                logo2Clicks = 0;
+                openAdminModal();
+            }
+        }
+
+        function listenKelas() {
+            db.ref('osim_kelas').on('value', (snapshot) => {
+                const data = snapshot.val();
+                globalKelas = data ? Object.values(data) : [];
+
+                if (globalKelas.length === 0) {
+                    const defaultKelas = ["X-1", "X-2", "X-3", "XI IPA 1", "XI IPA 2", "XI IPS 1", "XI IPS 2", "XII IPA", "XII IPS"];
+                    defaultKelas.forEach(k => db.ref('osim_kelas').push(k));
+                    return;
+                }
+
+                updateKelasDropdowns();
+                renderAdminClassList();
+            });
+        }
+
+        function listenPeserta() {
+            db.ref('osim_peserta').on('value', (snapshot) => {
+                globalPeserta = snapshot.val() || {};
+                renderAdminPesertaTable();
+            });
+        }
+
+        function updateKelasDropdowns() {
+            const searchSelect = document.getElementById('searchKelas');
+            const adminSelect = document.getElementById('adminKelas');
+
+            let html = '<option value="" disabled selected>-- Pilih Kelas --</option>';
+            globalKelas.sort().forEach(k => {
+                html += `<option value="${k}">${k}</option>`;
+            });
+
+            searchSelect.innerHTML = html;
+            adminSelect.innerHTML = html;
+        }
+
+        function cekPengumuman() {
+            const namaInput = document.getElementById('searchNama').value.trim().toLowerCase();
+            const kelasInput = document.getElementById('searchKelas').value;
+            const resultBox = document.getElementById('resultBox');
+            const resultHeader = document.getElementById('resultHeader');
+            const resultBody = document.getElementById('resultBody');
+
+            let foundData = null;
+
+            Object.keys(globalPeserta).forEach(key => {
+                const item = globalPeserta[key];
+                if (item.nama.trim().toLowerCase() === namaInput && item.kelas === kelasInput) {
+                    foundData = item;
+                }
+            });
+
+            resultBox.className = 'result-box';
+
+            if (foundData) {
+                if (foundData.status === 'LULUS') {
+                    resultBox.classList.add('lulus');
+                    resultHeader.innerHTML = '🎉 SELAMAT! ANDA DITERIMA';
+                    resultBody.innerHTML = `
+                        <p><strong>Nama:</strong> ${foundData.nama}</p>
+                        <p><strong>Kelas:</strong> ${foundData.kelas}</p>
+                        <p><strong>Status:</strong> <span class="badge badge-lulus">LULUS SELEKSI</span></p>
+                        ${foundData.catatan ? `<p><strong>Catatan/Jabatan:</strong> ${foundData.catatan}</p>` : ''}
+                        <p style="margin-top: 8px; font-size: 0.8rem; color: #2d6a4f;">Selamat bergabung menjadi pengurus OSIM MAN 1 Kolaka Utara Periode Ini!</p>
+                    `;
+                } else {
+                    resultBox.classList.add('tidak-lulus');
+                    resultHeader.innerHTML = 'MOHON MAAF';
+                    resultBody.innerHTML = `
+                        <p><strong>Nama:</strong> ${foundData.nama}</p>
+                        <p><strong>Kelas:</strong> ${foundData.kelas}</p>
+                        <p><strong>Status:</strong> <span class="badge badge-tidak">TIDAK LULUS</span></p>
+                        <p style="margin-top: 8px; font-size: 0.8rem;">Terima kasih telah berpartisipasi. Tetap semangat!</p>
+                    `;
+                }
+            } else {
+                resultBox.classList.add('not-found');
+                resultHeader.innerHTML = '⚠️ DATA TIDAK DITEMUKAN';
+                resultBody.innerHTML = `
+                    <p>Nama <strong>"${document.getElementById('searchNama').value}"</strong> di kelas <strong>"${kelasInput}"</strong> tidak terdaftar dalam hasil seleksi.</p>
+                    <p style="font-size: 0.78rem; margin-top: 4px;">Pastikan penulisan nama dan pilihan kelas sudah benar.</p>
+                `;
+            }
+
+            resultBox.style.display = 'block';
+        }
+
+        function openAdminModal() {
+            if (isAdminLoggedIn) {
+                showAdminSection();
+            } else {
+                document.getElementById('adminModal').style.display = 'flex';
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function verifyAdmin() {
+            const pass = document.getElementById('adminPassword').value;
+            // Password admin = 17
+            if (pass === '17') {
+                isAdminLoggedIn = true;
+                closeAdminModal();
+                showAdminSection();
+            } else {
+                alert('Kata sandi admin salah!');
+            }
+        }
+
+        function showAdminSection() {
+            document.getElementById('publicSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'block';
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('publicSection').style.display = 'block';
+        }
+
+        function simpanPeserta() {
+            const editId = document.getElementById('editPesertaId').value;
+            const nama = document.getElementById('adminNama').value.trim();
+            const kelas = document.getElementById('adminKelas').value;
+            const status = document.getElementById('adminStatus').value;
+            const catatan = document.getElementById('adminCatatan').value.trim();
+
+            const data = { nama, kelas, status, catatan };
+
+            if (editId) {
+                db.ref('osim_peserta/' + editId).update(data)
+                    .then(() => resetFormPeserta());
+            } else {
+                db.ref('osim_peserta').push(data)
+                    .then(() => resetFormPeserta());
+            }
+        }
+
+        function editPeserta(id) {
+            const p = globalPeserta[id];
+            if (!p) return;
+
+            document.getElementById('editPesertaId').value = id;
+            document.getElementById('adminNama').value = p.nama;
+            document.getElementById('adminKelas').value = p.kelas;
+            document.getElementById('adminStatus').value = p.status;
+            document.getElementById('adminCatatan').value = p.catatan || '';
+
+            document.getElementById('formPesertaTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Data Peserta';
+            document.getElementById('btnSimpanPeserta').innerHTML = '<i class="fa-solid fa-check"></i> Perbarui Data';
+            document.getElementById('btnBatalEdit').style.display = 'block';
+        }
+
+        function resetFormPeserta() {
+            document.getElementById('pesertaForm').reset();
+            document.getElementById('editPesertaId').value = '';
+            document.getElementById('formPesertaTitle').innerHTML = '<i class="fa-solid fa-user-plus"></i> Tambah / Edit Peserta';
+            document.getElementById('btnSimpanPeserta').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Data Peserta';
+            document.getElementById('btnBatalEdit').style.display = 'none';
+        }
+
+        function hapusPeserta(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data siswa ini?")) {
+                db.ref('osim_peserta/' + id).remove();
+            }
+        }
+
+        function renderAdminPesertaTable() {
+            const tbody = document.getElementById('pesertaTableBody');
+            const keys = Object.keys(globalPeserta);
+
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #94a3b8;">Belum ada data siswa. Klik "Isi Contoh".</td></tr>';
+                return;
+            }
+
+            let html = '';
+            let no = 1;
+            keys.forEach(key => {
+                const item = globalPeserta[key];
+                const badgeClass = item.status === 'LULUS' ? 'badge-lulus' : 'badge-tidak';
+
+                html += `
+                    <tr>
+                        <td>${no++}</td>
+                        <td><strong>${item.nama}</strong></td>
+                        <td>${item.kelas}</td>
+                        <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                        <td>${item.catatan || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editPeserta('${key}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="hapusPeserta('${key}')"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function filterTabelPeserta() {
+            const q = document.getElementById('tableSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#pesertaTableBody tr');
+            rows.forEach(row => {
+                const nama = row.children[1]?.innerText.toLowerCase() || '';
+                const kelas = row.children[2]?.innerText.toLowerCase() || '';
+                if (nama.includes(q) || kelas.includes(q)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function tambahKelas() {
+            const val = document.getElementById('inputKelasBaru').value.trim();
+            if (!val) return;
+
+            if (globalKelas.includes(val)) {
+                alert('Kelas sudah ada!');
+                return;
+            }
+
+            db.ref('osim_kelas').push(val).then(() => {
+                document.getElementById('inputKelasBaru').value = '';
+            });
+        }
+
+        function hapusKelas(namaKelas) {
+            if (confirm(`Hapus kelas "${namaKelas}" dari pilihan?`)) {
+                db.ref('osim_kelas').once('value', (snapshot) => {
+                    snapshot.forEach(child => {
+                        if (child.val() === namaKelas) {
+                            child.ref.remove();
+                        }
+                    });
+                });
+            }
+        }
+
+        function renderAdminClassList() {
+            const container = document.getElementById('classListContainer');
+            if (globalKelas.length === 0) {
+                container.innerHTML = '<span style="font-size:0.8rem; color:#94a3b8;">Tidak ada kelas.</span>';
+                return;
+            }
+
+            let html = '';
+            globalKelas.sort().forEach(k => {
+                html += `
+                    <span class="class-tag">
+                        ${k}
+                        <i class="fa-solid fa-circle-xmark" onclick="hapusKelas('${k}')" title="Hapus Kelas"></i>
+                    </span>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function seedSampleData() {
+            if (confirm("Isi data contoh peserta seleksi ke Firebase?")) {
+                const samplePeserta = [
+                    { nama: "Muhammad Ahmad", kelas: "X-1", status: "LULUS", catatan: "Ketua OSIM" },
+                    { nama: "Siti Nurhaliza", kelas: "XI IPA 1", status: "LULUS", catatan: "Sekretaris" },
+                    { nama: "Andi Saputra", kelas: "X-2", status: "TIDAK LULUS", catatan: "" },
+                    { nama: "Rina Anggraini", kelas: "XI IPS 1", status: "LULUS", catatan: "Bendahara" }
+                ];
+
+                samplePeserta.forEach(p => {
+                    db.ref('osim_peserta').push(p);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
