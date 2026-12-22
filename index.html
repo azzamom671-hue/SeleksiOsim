@@ -1,878 +1,726 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pengumuman OSIM MAN 1 Kolaka Utara</title>
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mini App Broadcast</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --yellow: #fef08a;
+      --green: #bbf7d0;
+      --red: #fecaca;
+      --blue: #bae6fd;
+    }
 
-    <!-- Firebase SDK Compat -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
 
-    <style>
-        :root {
-            --primary: #1b4332;
-            --primary-light: #2d6a4f;
-            --accent: #40916c;
-            --accent-light: #52b788;
-            --bg-light: #d8f3dc;
-            --bg-main: #f0f7f4;
-            --danger: #e63946;
-            --danger-light: #ffccd5;
-            --text-dark: #2d3748;
-        }
+    body {
+      margin: 0;
+      padding: 14px 14px 86px 14px;
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
+        var(--bg);
+      color: var(--ink);
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
 
-        html, body {
-            width: 100%;
-            overflow-x: hidden; /* Mencegah layar bergeser ke kanan/kiri */
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-        /* Header Fix */
-        header {
-            width: 100%;
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
-            color: white;
-            padding: 15px 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
 
-        .header-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            width: 100%;
-        }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
 
-        .logo {
-            width: 55px;
-            height: 55px;
-            object-fit: contain;
-            user-select: none;
-            flex-shrink: 0;
-        }
+    .brand-sub {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      margin-top: 2px;
+    }
 
-        .logo-clickable {
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--yellow);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.08s ease;
+    }
 
-        .logo-clickable:active {
-            transform: scale(0.9);
-        }
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
 
-        .header-text {
-            text-align: center;
-            flex: 1;
-            min-width: 0; /* Mencegah teks meluap dari flex container */
-        }
+    .btn.green { background: var(--green); }
+    .btn.red { background: var(--red); }
+    .btn.blue { background: var(--blue); }
+    .btn.white { background: #ffffff; }
 
-        .header-text h1 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            line-height: 1.2;
-            word-wrap: break-word;
-        }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
 
-        .header-text h2 {
-            font-size: 0.8rem;
-            font-weight: 400;
-            opacity: 0.9;
-            margin-top: 2px;
-        }
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
 
-        /* Main Container Fix */
-        .main-container {
-            width: 100%;
-            max-width: 850px;
-            margin: 20px auto 30px;
-            padding: 0 12px;
-            flex: 1;
-        }
+    .card {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
 
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px 15px;
-            box-shadow: 0 8px 20px rgba(45, 106, 79, 0.08);
-            border: 1px solid #e2e8f0;
-            margin-bottom: 15px;
-            width: 100%;
-            overflow: hidden;
-        }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
-        .card-title {
-            text-align: center;
-            color: var(--primary);
-            font-size: 1.15rem;
-            font-weight: 600;
-            margin-bottom: 18px;
-            position: relative;
-        }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid var(--ink);
+    }
 
-        .card-title::after {
-            content: '';
-            display: block;
-            width: 40px;
-            height: 3px;
-            background: var(--accent-light);
-            margin: 6px auto 0;
-            border-radius: 2px;
-        }
+    .badge.on { background: var(--green); }
+    .badge.off { background: var(--red); }
+    .badge.info { background: var(--blue); }
 
-        /* Form Controls */
-        .form-group {
-            margin-bottom: 15px;
-            width: 100%;
-        }
+    .msg-preview {
+      border: 2px dashed var(--ink);
+      background: #fdf2f8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--primary-light);
-            font-size: 0.85rem;
-        }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 4px 0;
+      border-bottom: 1px solid #f4f4f5;
+    }
 
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid var(--bg-light);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            outline: none;
-            transition: all 0.3s ease;
-            background-color: #fbfdfb;
-        }
+    .meta-row:last-of-type { border-bottom: none; }
+    .meta-label { color: var(--muted); font-weight: 600; }
+    .meta-val { font-weight: 800; }
 
-        .form-control:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(64, 145, 108, 0.15);
-            background-color: #fff;
-        }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
 
-        .btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
 
-        .btn-primary {
-            background-color: var(--primary-light);
-            color: white;
-            width: 100%;
-        }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
 
-        .btn-primary:hover {
-            background-color: var(--primary);
-        }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
-        .btn-danger {
-            background-color: var(--danger);
-            color: white;
-        }
+    .group-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
 
-        .btn-sm {
-            padding: 6px 10px;
-            font-size: 0.78rem;
-            border-radius: 6px;
-        }
+    .group-name { font-size: 13px; font-weight: 800; }
+    .group-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-        /* Result Box */
-        .result-box {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 12px;
-            display: none;
-            animation: fadeIn 0.3s ease-in-out;
-        }
+    .nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
 
-        .result-box.lulus {
-            background-color: #e8f5e9;
-            border: 2px solid var(--accent-light);
-            color: var(--primary);
-        }
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
 
-        .result-box.tidak-lulus {
-            background-color: #ffebee;
-            border: 2px solid #ef9a9a;
-            color: #c62828;
-        }
+    .nav-btn {
+      border: 2px solid transparent;
+      background: transparent;
+      border-radius: 999px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--muted);
+    }
 
-        .result-box.not-found {
-            background-color: #fff8e1;
-            border: 2px solid #ffe082;
-            color: #f57f17;
-            text-align: center;
-        }
+    .nav-btn.active {
+      background: var(--yellow);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
 
-        .result-header {
-            text-align: center;
-            font-size: 1.05rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
 
-        .result-detail {
-            background: rgba(255, 255, 255, 0.85);
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-        }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
 
-        .result-detail p {
-            margin-bottom: 5px;
-        }
+    .modal-backdrop.open { display: flex; }
 
-        /* Admin Section Responsive Fix */
-        .admin-section {
-            display: none;
-            animation: fadeIn 0.3s ease-in-out;
-        }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 0 var(--ink);
+    }
 
-        .admin-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
+    .empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
 
-        @media (min-width: 768px) {
-            .admin-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .admin-grid .full-width {
-                grid-column: span 2;
-            }
-            .logo {
-                width: 70px;
-                height: 70px;
-            }
-            .header-text h1 {
-                font-size: 1.3rem;
-            }
-            .header-text h2 {
-                font-size: 0.95rem;
-            }
-            .card {
-                padding: 25px;
-            }
-        }
-
-        /* Table Responsive */
-        .table-responsive {
-            overflow-x: auto;
-            margin-top: 12px;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.82rem;
-            min-width: 480px; /* Supaya tabel tidak ciut di HP */
-        }
-
-        th, td {
-            padding: 8px 10px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        th {
-            background-color: #f8fafc;
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        /* Badge Status */
-        .badge {
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            display: inline-block;
-        }
-
-        .badge-lulus {
-            background-color: var(--bg-light);
-            color: var(--primary);
-        }
-
-        .badge-tidak {
-            background-color: var(--danger-light);
-            color: var(--danger);
-        }
-
-        .class-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #f1f5f9;
-            padding: 4px 10px;
-            border-radius: 20px;
-            margin: 3px;
-            font-size: 0.8rem;
-            border: 1px solid #cbd5e1;
-        }
-
-        .class-tag i {
-            cursor: pointer;
-            color: var(--danger);
-        }
-
-        /* Modal Authentication */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 15px;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 350px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            text-align: center;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        footer {
-            margin-top: auto;
-            padding: 15px;
-            text-align: center;
-            font-size: 0.75rem;
-            color: #718096;
-        }
-    </style>
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+    }
+  </style>
 </head>
 <body>
+  <div id="toast" class="toast">Tersimpan</div>
 
-    <!-- Header dengan Logo 2 (Bisa diklik 3x) -->
-    <header>
-        <div class="header-container">
-            <img src="logo1.png" alt="Logo Kemenag" class="logo">
-            <div class="header-text">
-                <h1>OSIM MAN 1 KOLAKA UTARA</h1>
-                <h2>Pengumuman Seleksi</h2>
-            </div>
-            <!-- Klik 3x cepat pada Logo 2 untuk Buka Admin -->
-            <img src="logo2.png" alt="Logo OSIM" class="logo logo-clickable" id="logo2" onclick="handleLogo2Click()" title="Klik 3x untuk Admin">
-        </div>
-    </header>
-
-    <div class="main-container">
-
-        <!-- ================= MODE SISWA (PUBLIC) ================= -->
-        <div id="publicSection">
-            <div class="card">
-                <h2 class="card-title">Cek Status Seleksi OSIM</h2>
-                
-                <form id="checkForm" onsubmit="event.preventDefault(); cekPengumuman();">
-                    <div class="form-group">
-                        <label for="searchNama"><i class="fa-solid fa-user"></i> Nama Lengkap</label>
-                        <input type="text" id="searchNama" class="form-control" placeholder="Masukkan nama sesuai pendaftaran" required autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="searchKelas"><i class="fa-solid fa-chalkboard-user"></i> Pilih Kelas</label>
-                        <select id="searchKelas" class="form-control" required>
-                            <option value="" disabled selected>-- Memuat Daftar Kelas... --</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fa-solid fa-magnifying-glass"></i> Cek Hasil Pengumuman
-                    </button>
-                </form>
-
-                <!-- Box Hasil -->
-                <div id="resultBox" class="result-box">
-                    <div id="resultHeader" class="result-header"></div>
-                    <div id="resultBody" class="result-detail"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= MODE ADMIN (TERSEMBUNYI) ================= -->
-        <div id="adminSection" class="admin-section">
-            <div class="card" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <div>
-                    <h3 style="color: var(--primary); font-size: 1.05rem;"><i class="fa-solid fa-sliders"></i> Admin Panel OSIM</h3>
-                    <p style="font-size: 0.75rem; color: #64748b;">Kelola data peserta & pilihan kelas</p>
-                </div>
-                <div style="display: flex; gap: 6px;">
-                    <button class="btn btn-sm btn-primary" onclick="seedSampleData()"><i class="fa-solid fa-database"></i> Isi Contoh</button>
-                    <button class="btn btn-sm btn-danger" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
-                </div>
-            </div>
-
-            <div class="admin-grid">
-
-                <!-- Form Tambah/Edit Peserta -->
-                <div class="card">
-                    <h3 id="formPesertaTitle" style="color: var(--primary); font-size: 0.95rem; margin-bottom: 12px;">
-                        <i class="fa-solid fa-user-plus"></i> Tambah / Edit Peserta
-                    </h3>
-                    <form id="pesertaForm" onsubmit="event.preventDefault(); simpanPeserta();">
-                        <input type="hidden" id="editPesertaId" value="">
-
-                        <div class="form-group">
-                            <label>Nama Siswa</label>
-                            <input type="text" id="adminNama" class="form-control" placeholder="Nama Lengkap" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Kelas</label>
-                            <select id="adminKelas" class="form-control" required>
-                                <option value="" disabled selected>-- Pilih Kelas --</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Status Seleksi</label>
-                            <select id="adminStatus" class="form-control" required>
-                                <option value="LULUS">LULUS</option>
-                                <option value="TIDAK LULUS">TIDAK LULUS</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Catatan / Jabatan (Opsional)</label>
-                            <input type="text" id="adminCatatan" class="form-control" placeholder="Contoh: Divisi Keagamaan / Pengurus">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" id="btnSimpanPeserta">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan Data Peserta
-                        </button>
-                        <button type="button" class="btn btn-danger" id="btnBatalEdit" style="display: none; margin-top: 8px; width: 100%;" onclick="resetFormPeserta()">
-                            Batal Edit
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Form Kelola Kelas -->
-                <div class="card">
-                    <h3 style="color: var(--primary); font-size: 0.95rem; margin-bottom: 12px;">
-                        <i class="fa-solid fa-list-check"></i> Kelola Pilihan Kelas
-                    </h3>
-                    <form onsubmit="event.preventDefault(); tambahKelas();" style="display: flex; gap: 6px; margin-bottom: 12px;">
-                        <input type="text" id="inputKelasBaru" class="form-control" placeholder="Misal: X-1, XI IPA 1" required>
-                        <button type="submit" class="btn btn-primary" style="width: auto; whitespace: nowrap;">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                    </form>
-
-                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--primary-light);">Daftar Kelas Aktif:</label>
-                    <div id="classListContainer" style="margin-top: 6px;">
-                        <!-- Tag Kelas Dimuat Disini -->
-                    </div>
-                </div>
-
-                <!-- Tabel Data Peserta -->
-                <div class="card full-width">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-                        <h3 style="color: var(--primary); font-size: 0.95rem;"><i class="fa-solid fa-users"></i> Daftar Peserta Seleksi</h3>
-                        <input type="text" id="tableSearch" class="form-control" style="max-width: 200px;" placeholder="Cari nama..." onkeyup="filterTabelPeserta()">
-                    </div>
-
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Nama</th>
-                                    <th>Kelas</th>
-                                    <th>Status</th>
-                                    <th>Catatan</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="pesertaTableBody">
-                                <tr>
-                                    <td colspan="6" style="text-align: center; color: #94a3b8;">Memuat data dari Firebase...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
+  <div class="topbar">
+    <div class="brand">
+      <div class="avatar">U</div>
+      <div>
+        <div class="brand-title">Ubot Broadcast</div>
+        <span class="brand-sub" id="modeBadge">MODE LOKAL</span>
+      </div>
     </div>
+    <button class="btn white" onclick="renderAll()">Refresh</button>
+  </div>
 
-    <!-- Modal Login Admin -->
-    <div class="modal-overlay" id="adminModal">
-        <div class="modal-content">
-            <h3 style="color: var(--primary); margin-bottom: 8px; font-size: 1.1rem;"><i class="fa-solid fa-lock"></i> Login Admin</h3>
-            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">Masukkan Kata Sandi Admin</p>
-            <input type="password" id="adminPassword" class="form-control" placeholder="Kata Sandi Admin" style="margin-bottom: 12px;" onkeypress="if(event.key === 'Enter') verifyAdmin()">
-            <div style="display: flex; gap: 6px;">
-                <button class="btn btn-primary" onclick="verifyAdmin()"><i class="fa-solid fa-key"></i> Masuk</button>
-                <button class="btn btn-danger" onclick="closeAdminModal()">Batal</button>
-            </div>
-        </div>
+  <section id="tab-broadcast" class="tab-page active">
+    <div class="section-head">
+      <h2>Template Broadcast</h2>
+      <button class="btn green" onclick="openTemplateModal()">+ Baru</button>
     </div>
+    <div id="templatesList"></div>
+  </section>
 
-    <footer>
-        &copy; 2026 OSIM MAN 1 Kolaka Utara. Terhubung dengan Firebase Database (Web By mhmmdkhrulazzam)
-    </footer>
+  <section id="tab-grup" class="tab-page">
+    <div class="section-head">
+      <h2>Grup &amp; Topik</h2>
+      <button class="btn blue" onclick="addGroupPrompt()">+ Tambah</button>
+    </div>
+    <div class="card">
+      <input id="searchGroup" placeholder="Cari nama atau username/ID grup..." oninput="renderGroups()" style="margin-bottom:0" />
+    </div>
+    <div id="groupsList"></div>
+  </section>
 
-    <!-- SCRIPT FIREBASE & UTILITAS -->
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyAM1ZNUdgDsxG0a4AE4_3voeIM9UTgXs5w",
-            authDomain: "cbt-key-suite.firebaseapp.com",
-            databaseURL: "https://cbt-key-suite-default-rtdb.asia-southeast1.firebasedatabase.app",
-            storageBucket: "cbt-key-suite.firebasestorage.app",
-            messagingSenderId: "646851767976",
-            appId: "1:646851767976:web:e65faf7f052caadcef5c9d"
-        };
+  <section id="tab-akun" class="tab-page">
+    <div class="section-head">
+      <h2>Akun Userbot</h2>
+      <button class="btn green" onclick="addAccountPrompt()">+ Tambah</button>
+    </div>
+    <div id="accountsList"></div>
+  </section>
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+  <div class="nav-wrap">
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-tab="broadcast" onclick="switchTab('broadcast')">Broadcast</button>
+      <button class="nav-btn" data-tab="grup" onclick="switchTab('grup')">Grup</button>
+      <button class="nav-btn" data-tab="akun" onclick="switchTab('akun')">Akun</button>
+    </div>
+  </div>
 
-        let globalKelas = [];
-        let globalPeserta = {};
-        let isAdminLoggedIn = false;
+  <div id="tplModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-head">
+        <strong id="modalTitle" style="font-size:16px">Edit Template</strong>
+        <button class="btn white" onclick="closeTemplateModal()">Tutup</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <label>Nama Template</label>
+      <input id="editName" placeholder="Contoh: Promo Jasa Share" />
 
-        let logo2Clicks = 0;
-        let logo2Timer = null;
+      <label>Akun Userbot</label>
+      <select id="editAccount"></select>
 
-        window.addEventListener('DOMContentLoaded', () => {
-            listenKelas();
-            listenPeserta();
+      <label>Isi Pesan</label>
+      <textarea id="editMessage" rows="3" placeholder="Tulis pesan broadcast..."></textarea>
+
+      <label>Target Grup (pisahkan koma)</label>
+      <input id="editTargets" placeholder="@grup1, -1001234567890" />
+
+      <div class="grid-2">
+        <div>
+          <label>Mode Jeda</label>
+          <select id="editDelayMode">
+            <option value="Instant">Instant (antar grup)</option>
+            <option value="Extra">Extra (antar putaran)</option>
+          </select>
+        </div>
+        <div>
+          <label>Durasi Jeda (detik)</label>
+          <input id="editDelaySec" type="number" min="5" value="300" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:6px">
+        <button class="btn red" id="btnDeleteTpl" onclick="deleteCurrentTemplate()">Hapus</button>
+        <button class="btn green" onclick="saveTemplateForm()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="logModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-head">
+        <strong style="font-size:16px">Log Aktivitas</strong>
+        <button class="btn white" onclick="closeLogModal()">Tutup</button>
+      </div>
+      <div id="logContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = "ubot_miniapp_state_v2";
+
+    const DEFAULT_STATE = {
+      accounts: [
+        { id: "acc_1", name: "Akun Utama", phone: "+6281234567890", status: "Aktif" }
+      ],
+      groups: [
+        { id: "@grup_target_1", name: "Grup Promo 1", type: "GR" },
+        { id: "-1001234567890", name: "Marketplace Game", type: "GR" }
+      ],
+      templates: [
+        {
+          id: "TP-9DFB4C",
+          name: "Promo Jasa Share",
+          accountId: "acc_1",
+          mode: "Kirim",
+          delayMode: "Extra",
+          delaySec: 300,
+          active: true,
+          message: "Halo! Ini contoh pesan broadcast otomatis dari Mini App.",
+          targets: ["@grup_target_1", "-1001234567890"],
+          stats: { round: 12, success: 24, failed: 2 },
+          logs: [
+            "Putaran 12 selesai — 2 grup terkirim.",
+            "Template dijalankan."
+          ]
+        }
+      ]
+    };
+
+    function getState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function setState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-page").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    }
+
+    function renderTemplates() {
+      const state = getState();
+      const wrap = document.getElementById("templatesList");
+      if (!state.templates.length) {
+        wrap.innerHTML = '<div class="card empty">Belum ada template. Tekan <b>+ Baru</b> untuk membuat.</div>';
+        return;
+      }
+
+      wrap.innerHTML = state.templates.map((t) => {
+        const acc = state.accounts.find((a) => a.id === t.accountId);
+        const accName = acc ? acc.name : "Akun Utama";
+        return `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div style="font-size:15px;font-weight:800">${esc(t.name)}</div>
+                <div style="font-size:12px;color:#52525b">${esc(accName)}</div>
+              </div>
+              <span class="badge ${t.active ? "on" : "off"}">${t.active ? "Berjalan" : "Stop"}</span>
+            </div>
+            <div class="msg-preview">${esc(t.message)}</div>
+            <div class="meta-row"><span class="meta-label">ID Template</span><span class="meta-val">${esc(t.id)}</span></div>
+            <div class="meta-row"><span class="meta-label">Mode</span><span class="meta-val">${esc(t.mode || "Kirim")}</span></div>
+            <div class="meta-row"><span class="meta-label">Jeda</span><span class="meta-val">${esc(t.delayMode || "Extra")} · ${Number(t.delaySec || 300)} dtk</span></div>
+            <div class="meta-row"><span class="meta-label">Grup</span><span class="meta-val">${(t.targets || []).length} dipilih</span></div>
+            <div class="meta-row"><span class="meta-label">Progres</span><span class="meta-val">Putaran ${t.stats?.round || 0}</span></div>
+            <div class="meta-row"><span class="meta-label">Hasil</span><span class="meta-val" style="color:#15803d">✓ ${t.stats?.success || 0} <span style="color:#dc2626;margin-left:6px">✕ ${t.stats?.failed || 0}</span></span></div>
+            <div class="actions">
+              <button class="btn ${t.active ? "red" : "green"}" onclick="toggleTemplate('${esc(t.id)}')">${t.active ? "Stop" : "Start"}</button>
+              <button class="btn white" onclick="openTemplateModal('${esc(t.id)}')">Edit</button>
+              <button class="btn blue" onclick="openLogModal('${esc(t.id)}')">Log</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGroups() {
+      const state = getState();
+      const q = (document.getElementById("searchGroup").value || "").toLowerCase();
+      const list = state.groups.filter((g) =>
+        g.name.toLowerCase().includes(q) || g.id.toLowerCase().includes(q)
+      );
+      const wrap = document.getElementById("groupsList");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="card empty">Grup tidak ditemukan.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((g, idx) => `
+        <div class="group-item">
+          <div>
+            <div class="group-name">${esc(g.name)}</div>
+            <div class="group-id">${esc(g.type || "GR")} · ${esc(g.id)}</div>
+          </div>
+          <button class="btn red" onclick="removeGroup(${idx})">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    function renderAccounts() {
+      const state = getState();
+      const wrap = document.getElementById("accountsList");
+      if (!state.accounts.length) {
+        wrap.innerHTML = '<div class="card empty">Belum ada akun userbot.</div>';
+        return;
+      }
+      wrap.innerHTML = state.accounts.map((a, idx) => `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div style="font-size:15px;font-weight:800">${esc(a.name)}</div>
+              <div style="font-size:12px;color:#52525b">${esc(a.phone || "-")}</div>
+            </div>
+            <span class="badge info">${esc(a.status || "Aktif")}</span>
+          </div>
+          <div class="meta-row"><span class="meta-label">ID Akun</span><span class="meta-val">${esc(a.id)}</span></div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end">
+            <button class="btn red" onclick="removeAccount(${idx})">Hapus Akun</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleTemplate(id) {
+      const state = getState();
+      const tpl = state.templates.find((t) => t.id === id);
+      if (!tpl) return;
+      tpl.active = !tpl.active;
+      tpl.logs = tpl.logs || [];
+      tpl.logs.unshift(`${new Date().toLocaleTimeString("id-ID")} — ${tpl.active ? "Broadcast dijalankan" : "Broadcast dihentikan"}.`);
+      setState(state);
+      showToast(tpl.active ? "Template berjalan" : "Template dihentikan");
+    }
+
+    function openTemplateModal(id) {
+      const state = getState();
+      const select = document.getElementById("editAccount");
+      select.innerHTML = state.accounts.map((a) =>
+        `<option value="${esc(a.id)}">${esc(a.name)}</option>`
+      ).join("");
+
+      const tpl = id ? state.templates.find((t) => t.id === id) : null;
+      document.getElementById("modalTitle").textContent = tpl ? "Edit Template" : "Template Baru";
+      document.getElementById("editId").value = tpl ? tpl.id : "";
+      document.getElementById("editName").value = tpl ? tpl.name : "";
+      document.getElementById("editAccount").value = tpl ? tpl.accountId : (state.accounts[0]?.id || "");
+      document.getElementById("editMessage").value = tpl ? tpl.message : "";
+      document.getElementById("editTargets").value = tpl ? (tpl.targets || []).join(", ") : "";
+      document.getElementById("editDelayMode").value = tpl ? (tpl.delayMode || "Extra") : "Extra";
+      document.getElementById("editDelaySec").value = tpl ? Number(tpl.delaySec || 300) : 300;
+      document.getElementById("btnDeleteTpl").style.display = tpl ? "block" : "none";
+      document.getElementById("tplModal").classList.add("open");
+    }
+
+    function closeTemplateModal() {
+      document.getElementById("tplModal").classList.remove("open");
+    }
+
+    function saveTemplateForm() {
+      const state = getState();
+      const id = document.getElementById("editId").value;
+      const name = document.getElementById("editName").value.trim();
+      const accountId = document.getElementById("editAccount").value;
+      const message = document.getElementById("editMessage").value;
+      const targets = document.getElementById("editTargets").value
+        .split(",").map((s) => s.trim()).filter(Boolean);
+      const delayMode = document.getElementById("editDelayMode").value;
+      const delaySec = Math.max(5, Number(document.getElementById("editDelaySec").value) || 300);
+
+      if (!name || !message) {
+        alert("Nama template dan isi pesan wajib diisi.");
+        return;
+      }
+
+      if (id) {
+        const tpl = state.templates.find((t) => t.id === id);
+        if (tpl) {
+          tpl.name = name;
+          tpl.accountId = accountId;
+          tpl.message = message;
+          tpl.targets = targets;
+          tpl.delayMode = delayMode;
+          tpl.delaySec = delaySec;
+        }
+      } else {
+        const newId = "TP-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        state.templates.unshift({
+          id: newId,
+          name,
+          accountId,
+          mode: "Kirim",
+          delayMode,
+          delaySec,
+          active: false,
+          message,
+          targets,
+          stats: { round: 0, success: 0, failed: 0 },
+          logs: [`${new Date().toLocaleTimeString("id-ID")} — Template dibuat.`]
         });
+      }
 
-        // Deteksi 3x Klik pada Logo 2
-        function handleLogo2Click() {
-            logo2Clicks++;
-            if (logo2Clicks === 1) {
-                logo2Timer = setTimeout(() => {
-                    logo2Clicks = 0;
-                }, 800);
-            } else if (logo2Clicks === 3) {
-                clearTimeout(logo2Timer);
-                logo2Clicks = 0;
-                openAdminModal();
-            }
-        }
+      closeTemplateModal();
+      setState(state);
+      showToast("Template disimpan");
+    }
 
-        function listenKelas() {
-            db.ref('osim_kelas').on('value', (snapshot) => {
-                const data = snapshot.val();
-                globalKelas = data ? Object.values(data) : [];
+    function deleteCurrentTemplate() {
+      const id = document.getElementById("editId").value;
+      if (!id) return;
+      const state = getState();
+      state.templates = state.templates.filter((t) => t.id !== id);
+      closeTemplateModal();
+      setState(state);
+      showToast("Template dihapus");
+    }
 
-                if (globalKelas.length === 0) {
-                    const defaultKelas = ["X-1", "X-2", "X-3", "XI IPA 1", "XI IPA 2", "XI IPS 1", "XI IPS 2", "XII IPA", "XII IPS"];
-                    defaultKelas.forEach(k => db.ref('osim_kelas').push(k));
-                    return;
-                }
+    function openLogModal(id) {
+      const state = getState();
+      const tpl = state.templates.find((t) => t.id === id);
+      const logs = (tpl && tpl.logs) || [];
+      document.getElementById("logContent").innerHTML = logs.length
+        ? logs.map((l) => `<div class="meta-row"><span>${esc(l)}</span></div>`).join("")
+        : '<div class="empty">Belum ada log.</div>';
+      document.getElementById("logModal").classList.add("open");
+    }
 
-                updateKelasDropdowns();
-                renderAdminClassList();
-            });
-        }
+    function closeLogModal() {
+      document.getElementById("logModal").classList.remove("open");
+    }
 
-        function listenPeserta() {
-            db.ref('osim_peserta').on('value', (snapshot) => {
-                globalPeserta = snapshot.val() || {};
-                renderAdminPesertaTable();
-            });
-        }
+    function addGroupPrompt() {
+      const name = prompt("Nama Grup:");
+      if (!name) return;
+      const id = prompt("Username atau ID Grup (contoh: @grup_promo atau -100123456):");
+      if (!id) return;
+      const state = getState();
+      state.groups.push({ id: id.trim(), name: name.trim(), type: id.startsWith("@") ? "CH/GR" : "GR" });
+      setState(state);
+      showToast("Grup ditambahkan");
+    }
 
-        function updateKelasDropdowns() {
-            const searchSelect = document.getElementById('searchKelas');
-            const adminSelect = document.getElementById('adminKelas');
+    function removeGroup(idx) {
+      const state = getState();
+      state.groups.splice(idx, 1);
+      setState(state);
+      showToast("Grup dihapus");
+    }
 
-            let html = '<option value="" disabled selected>-- Pilih Kelas --</option>';
-            globalKelas.sort().forEach(k => {
-                html += `<option value="${k}">${k}</option>`;
-            });
+    function addAccountPrompt() {
+      const name = prompt("Nama Akun:");
+      if (!name) return;
+      const phone = prompt("Nomor HP (contoh: +6281234567890):") || "-";
+      const state = getState();
+      state.accounts.push({
+        id: "acc_" + Math.random().toString(36).substring(2, 6),
+        name: name.trim(),
+        phone: phone.trim(),
+        status: "Aktif"
+      });
+      setState(state);
+      showToast("Akun ditambahkan");
+    }
 
-            searchSelect.innerHTML = html;
-            adminSelect.innerHTML = html;
-        }
+    function removeAccount(idx) {
+      const state = getState();
+      if (state.accounts.length <= 1) {
+        alert("Minimal harus ada 1 akun.");
+        return;
+      }
+      state.accounts.splice(idx, 1);
+      setState(state);
+      showToast("Akun dihapus");
+    }
 
-        function cekPengumuman() {
-            const namaInput = document.getElementById('searchNama').value.trim().toLowerCase();
-            const kelasInput = document.getElementById('searchKelas').value;
-            const resultBox = document.getElementById('resultBox');
-            const resultHeader = document.getElementById('resultHeader');
-            const resultBody = document.getElementById('resultBody');
+    function renderAll() {
+      renderTemplates();
+      renderGroups();
+      renderAccounts();
+    }
 
-            let foundData = null;
-
-            Object.keys(globalPeserta).forEach(key => {
-                const item = globalPeserta[key];
-                if (item.nama.trim().toLowerCase() === namaInput && item.kelas === kelasInput) {
-                    foundData = item;
-                }
-            });
-
-            resultBox.className = 'result-box';
-
-            if (foundData) {
-                if (foundData.status === 'LULUS') {
-                    resultBox.classList.add('lulus');
-                    resultHeader.innerHTML = '🎉 SELAMAT! ANDA DITERIMA';
-                    resultBody.innerHTML = `
-                        <p><strong>Nama:</strong> ${foundData.nama}</p>
-                        <p><strong>Kelas:</strong> ${foundData.kelas}</p>
-                        <p><strong>Status:</strong> <span class="badge badge-lulus">LULUS SELEKSI</span></p>
-                        ${foundData.catatan ? `<p><strong>Catatan/Jabatan:</strong> ${foundData.catatan}</p>` : ''}
-                        <p style="margin-top: 8px; font-size: 0.8rem; color: #2d6a4f;">Selamat bergabung menjadi pengurus OSIM MAN 1 Kolaka Utara Periode Ini!</p>
-                    `;
-                } else {
-                    resultBox.classList.add('tidak-lulus');
-                    resultHeader.innerHTML = 'MOHON MAAF';
-                    resultBody.innerHTML = `
-                        <p><strong>Nama:</strong> ${foundData.nama}</p>
-                        <p><strong>Kelas:</strong> ${foundData.kelas}</p>
-                        <p><strong>Status:</strong> <span class="badge badge-tidak">TIDAK LULUS</span></p>
-                        <p style="margin-top: 8px; font-size: 0.8rem;">Terima kasih telah berpartisipasi. Tetap semangat!</p>
-                    `;
-                }
-            } else {
-                resultBox.classList.add('not-found');
-                resultHeader.innerHTML = '⚠️ DATA TIDAK DITEMUKAN';
-                resultBody.innerHTML = `
-                    <p>Nama <strong>"${document.getElementById('searchNama').value}"</strong> di kelas <strong>"${kelasInput}"</strong> tidak terdaftar dalam hasil seleksi.</p>
-                    <p style="font-size: 0.78rem; margin-top: 4px;">Pastikan penulisan nama dan pilihan kelas sudah benar.</p>
-                `;
-            }
-
-            resultBox.style.display = 'block';
-        }
-
-        function openAdminModal() {
-            if (isAdminLoggedIn) {
-                showAdminSection();
-            } else {
-                document.getElementById('adminModal').style.display = 'flex';
-                document.getElementById('adminPassword').value = '';
-                document.getElementById('adminPassword').focus();
-            }
-        }
-
-        function closeAdminModal() {
-            document.getElementById('adminModal').style.display = 'none';
-            document.getElementById('adminPassword').value = '';
-        }
-
-        function verifyAdmin() {
-            const pass = document.getElementById('adminPassword').value;
-            // Password admin = 17
-            if (pass === '17') {
-                isAdminLoggedIn = true;
-                closeAdminModal();
-                showAdminSection();
-            } else {
-                alert('Kata sandi admin salah!');
-            }
-        }
-
-        function showAdminSection() {
-            document.getElementById('publicSection').style.display = 'none';
-            document.getElementById('adminSection').style.display = 'block';
-        }
-
-        function logoutAdmin() {
-            isAdminLoggedIn = false;
-            document.getElementById('adminSection').style.display = 'none';
-            document.getElementById('publicSection').style.display = 'block';
-        }
-
-        function simpanPeserta() {
-            const editId = document.getElementById('editPesertaId').value;
-            const nama = document.getElementById('adminNama').value.trim();
-            const kelas = document.getElementById('adminKelas').value;
-            const status = document.getElementById('adminStatus').value;
-            const catatan = document.getElementById('adminCatatan').value.trim();
-
-            const data = { nama, kelas, status, catatan };
-
-            if (editId) {
-                db.ref('osim_peserta/' + editId).update(data)
-                    .then(() => resetFormPeserta());
-            } else {
-                db.ref('osim_peserta').push(data)
-                    .then(() => resetFormPeserta());
-            }
-        }
-
-        function editPeserta(id) {
-            const p = globalPeserta[id];
-            if (!p) return;
-
-            document.getElementById('editPesertaId').value = id;
-            document.getElementById('adminNama').value = p.nama;
-            document.getElementById('adminKelas').value = p.kelas;
-            document.getElementById('adminStatus').value = p.status;
-            document.getElementById('adminCatatan').value = p.catatan || '';
-
-            document.getElementById('formPesertaTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Data Peserta';
-            document.getElementById('btnSimpanPeserta').innerHTML = '<i class="fa-solid fa-check"></i> Perbarui Data';
-            document.getElementById('btnBatalEdit').style.display = 'block';
-        }
-
-        function resetFormPeserta() {
-            document.getElementById('pesertaForm').reset();
-            document.getElementById('editPesertaId').value = '';
-            document.getElementById('formPesertaTitle').innerHTML = '<i class="fa-solid fa-user-plus"></i> Tambah / Edit Peserta';
-            document.getElementById('btnSimpanPeserta').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Data Peserta';
-            document.getElementById('btnBatalEdit').style.display = 'none';
-        }
-
-        function hapusPeserta(id) {
-            if (confirm("Apakah Anda yakin ingin menghapus data siswa ini?")) {
-                db.ref('osim_peserta/' + id).remove();
-            }
-        }
-
-        function renderAdminPesertaTable() {
-            const tbody = document.getElementById('pesertaTableBody');
-            const keys = Object.keys(globalPeserta);
-
-            if (keys.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #94a3b8;">Belum ada data siswa. Klik "Isi Contoh".</td></tr>';
-                return;
-            }
-
-            let html = '';
-            let no = 1;
-            keys.forEach(key => {
-                const item = globalPeserta[key];
-                const badgeClass = item.status === 'LULUS' ? 'badge-lulus' : 'badge-tidak';
-
-                html += `
-                    <tr>
-                        <td>${no++}</td>
-                        <td><strong>${item.nama}</strong></td>
-                        <td>${item.kelas}</td>
-                        <td><span class="badge ${badgeClass}">${item.status}</span></td>
-                        <td>${item.catatan || '-'}</td>
-                        <td>
-                            <button class="btn btn-sm btn-primary" onclick="editPeserta('${key}')"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-danger" onclick="hapusPeserta('${key}')"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = html;
-        }
-
-        function filterTabelPeserta() {
-            const q = document.getElementById('tableSearch').value.toLowerCase();
-            const rows = document.querySelectorAll('#pesertaTableBody tr');
-            rows.forEach(row => {
-                const nama = row.children[1]?.innerText.toLowerCase() || '';
-                const kelas = row.children[2]?.innerText.toLowerCase() || '';
-                if (nama.includes(q) || kelas.includes(q)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        }
-
-        function tambahKelas() {
-            const val = document.getElementById('inputKelasBaru').value.trim();
-            if (!val) return;
-
-            if (globalKelas.includes(val)) {
-                alert('Kelas sudah ada!');
-                return;
-            }
-
-            db.ref('osim_kelas').push(val).then(() => {
-                document.getElementById('inputKelasBaru').value = '';
-            });
-        }
-
-        function hapusKelas(namaKelas) {
-            if (confirm(`Hapus kelas "${namaKelas}" dari pilihan?`)) {
-                db.ref('osim_kelas').once('value', (snapshot) => {
-                    snapshot.forEach(child => {
-                        if (child.val() === namaKelas) {
-                            child.ref.remove();
-                        }
-                    });
-                });
-            }
-        }
-
-        function renderAdminClassList() {
-            const container = document.getElementById('classListContainer');
-            if (globalKelas.length === 0) {
-                container.innerHTML = '<span style="font-size:0.8rem; color:#94a3b8;">Tidak ada kelas.</span>';
-                return;
-            }
-
-            let html = '';
-            globalKelas.sort().forEach(k => {
-                html += `
-                    <span class="class-tag">
-                        ${k}
-                        <i class="fa-solid fa-circle-xmark" onclick="hapusKelas('${k}')" title="Hapus Kelas"></i>
-                    </span>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function seedSampleData() {
-            if (confirm("Isi data contoh peserta seleksi ke Firebase?")) {
-                const samplePeserta = [
-                    { nama: "Muhammad Ahmad", kelas: "X-1", status: "LULUS", catatan: "Ketua OSIM" },
-                    { nama: "Siti Nurhaliza", kelas: "XI IPA 1", status: "LULUS", catatan: "Sekretaris" },
-                    { nama: "Andi Saputra", kelas: "X-2", status: "TIDAK LULUS", catatan: "" },
-                    { nama: "Rina Anggraini", kelas: "XI IPS 1", status: "LULUS", catatan: "Bendahara" }
-                ];
-
-                samplePeserta.forEach(p => {
-                    db.ref('osim_peserta').push(p);
-                });
-            }
-        }
-    </script>
+    renderAll();
+  </script>
 </body>
 </html>
