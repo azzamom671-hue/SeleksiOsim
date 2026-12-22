@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini App Broadcast</title>
+  <title>Panel Broadcast Telegram</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #fffdf7;
       --card: #ffffff;
       --ink: #18181b;
       --muted: #52525b;
-      --yellow: #fef08a;
-      --green: #bbf7d0;
-      --red: #fecaca;
-      --blue: #bae6fd;
+      --yellow: #fde047;
+      --green: #86efac;
+      --red: #fca5a5;
+      --blue: #93c5fd;
+      --pink: #fbcfe8;
     }
 
     * {
@@ -24,18 +25,23 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 86px 14px;
-      background:
-        radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
-        var(--bg);
+      padding: 14px 14px 92px 14px;
+      background-color: var(--bg);
+      background-image: radial-gradient(#d4d4d8 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
       color: var(--ink);
     }
 
-    .topbar {
+    .header-box {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
       margin-bottom: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
     }
 
     .brand {
@@ -44,47 +50,57 @@
       gap: 10px;
     }
 
-    .avatar {
-      width: 40px;
-      height: 40px;
+    .brand-icon {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 2.5px solid var(--ink);
+      border: 2px solid var(--ink);
       background: var(--yellow);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      box-shadow: 2px 2px 0 var(--ink);
+      font-weight: 900;
     }
 
-    .brand-title {
-      font-size: 16px;
+    .brand-name {
+      font-size: 15px;
       font-weight: 800;
-      line-height: 1.2;
     }
 
-    .brand-sub {
+    .pill {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1.5px solid var(--ink);
-      background: #fff;
+      background: #f4f4f5;
       margin-top: 2px;
     }
 
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
     .btn {
-      padding: 8px 12px;
-      border-radius: 10px;
       border: 2px solid var(--ink);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
       background: var(--yellow);
       color: var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 0.08s ease;
+      cursor: pointer;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
     }
 
     .btn:active {
@@ -97,73 +113,59 @@
     .btn.blue { background: var(--blue); }
     .btn.white { background: #ffffff; }
 
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
     .card {
       background: var(--card);
       border: 2.5px solid var(--ink);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 14px;
       box-shadow: 4px 4px 0 var(--ink);
     }
 
-    .card-head {
+    .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
-      margin-bottom: 10px;
     }
 
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
+      border: 1.5px solid var(--ink);
       font-size: 11px;
       font-weight: 800;
-      border: 1.5px solid var(--ink);
     }
 
-    .badge.on { background: var(--green); }
-    .badge.off { background: var(--red); }
-    .badge.info { background: var(--blue); }
+    .badge.run { background: var(--green); }
+    .badge.stop { background: var(--red); }
+    .badge.tag { background: var(--blue); }
 
-    .msg-preview {
-      border: 2px dashed var(--ink);
-      background: #fdf2f8;
-      border-radius: 12px;
+    .quote-box {
+      margin: 12px 0;
       padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin: 10px 0;
+      border: 2px dashed var(--ink);
+      border-radius: 12px;
+      background: #fdf2f8;
+      font-size: 12.5px;
+      font-weight: 700;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .meta-row {
+    .kv-row {
       display: flex;
       justify-content: space-between;
       font-size: 12.5px;
-      padding: 4px 0;
-      border-bottom: 1px solid #f4f4f5;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e4e4e7;
     }
 
-    .meta-row:last-of-type { border-bottom: none; }
-    .meta-label { color: var(--muted); font-weight: 600; }
-    .meta-val { font-weight: 800; }
+    .kv-row:last-of-type { border-bottom: none; }
+    .kv-k { color: var(--muted); font-weight: 600; }
+    .kv-v { font-weight: 800; text-align: right; }
 
-    .actions {
+    .action-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
@@ -173,17 +175,15 @@
     label {
       display: block;
       font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: var(--ink);
+      font-weight: 800;
+      margin: 8px 0 4px;
     }
 
     input, textarea, select {
       width: 100%;
-      padding: 9px 10px;
-      margin-bottom: 10px;
       border: 2px solid var(--ink);
       border-radius: 10px;
+      padding: 9px 10px;
       font-size: 13px;
       background: #fff;
       color: var(--ink);
@@ -195,21 +195,27 @@
       gap: 8px;
     }
 
-    .group-item {
+    .target-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border: 2px solid var(--ink);
       border-radius: 12px;
-      padding: 10px;
+      padding: 9px 10px;
       margin-bottom: 8px;
       background: #fff;
     }
 
-    .group-name { font-size: 13px; font-weight: 800; }
-    .group-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
 
-    .nav-wrap {
+    .nav-container {
       position: fixed;
       left: 0;
       right: 0;
@@ -220,10 +226,10 @@
       pointer-events: none;
     }
 
-    .bottom-nav {
+    .nav-bar {
       pointer-events: auto;
       width: 100%;
-      max-width: 440px;
+      max-width: 430px;
       background: #fff;
       border: 2.5px solid var(--ink);
       border-radius: 999px;
@@ -234,40 +240,40 @@
       box-shadow: 4px 4px 0 var(--ink);
     }
 
-    .nav-btn {
+    .nav-item {
       border: 2px solid transparent;
       background: transparent;
       border-radius: 999px;
       padding: 8px 6px;
       font-size: 12px;
       font-weight: 800;
-      cursor: pointer;
       color: var(--muted);
+      cursor: pointer;
     }
 
-    .nav-btn.active {
+    .nav-item.active {
       background: var(--yellow);
       border-color: var(--ink);
       color: var(--ink);
     }
 
-    .tab-page { display: none; }
-    .tab-page.active { display: block; }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(24, 24, 27, 0.45);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
       padding: 12px;
+      z-index: 60;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
 
-    .modal {
+    .modal-card {
       width: 100%;
       max-width: 460px;
       max-height: 88vh;
@@ -277,14 +283,6 @@
       border-radius: 20px;
       padding: 16px;
       box-shadow: 0 8px 0 var(--ink);
-    }
-
-    .empty {
-      text-align: center;
-      padding: 20px 10px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
     }
 
     .toast {
@@ -298,107 +296,144 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 80;
       display: none;
+      z-index: 90;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div id="toast" class="toast">Tersimpan</div>
 
-  <div class="topbar">
+  <div class="header-box">
     <div class="brand">
-      <div class="avatar">U</div>
+      <div class="brand-icon">B</div>
       <div>
-        <div class="brand-title">Ubot Broadcast</div>
-        <span class="brand-sub" id="modeBadge">MODE LOKAL</span>
+        <div class="brand-name">Panel Broadcast</div>
+        <span class="pill" id="connPill">LOKAL</span>
       </div>
     </div>
-    <button class="btn white" onclick="renderAll()">Refresh</button>
+    <button class="btn white" onclick="syncAll()">Sinkron</button>
   </div>
 
-  <section id="tab-broadcast" class="tab-page active">
-    <div class="section-head">
-      <h2>Template Broadcast</h2>
-      <button class="btn green" onclick="openTemplateModal()">+ Baru</button>
+  <!-- PAGE 1: BROADCAST -->
+  <section id="page-broadcast" class="page active">
+    <div class="section-title-row">
+      <h2 class="section-title">Template Broadcast</h2>
+      <button class="btn green" onclick="openEditor()">+ Baru</button>
     </div>
-    <div id="templatesList"></div>
+    <div id="tplList"></div>
   </section>
 
-  <section id="tab-grup" class="tab-page">
-    <div class="section-head">
-      <h2>Grup &amp; Topik</h2>
-      <button class="btn blue" onclick="addGroupPrompt()">+ Tambah</button>
+  <!-- PAGE 2: GRUP -->
+  <section id="page-grup" class="page">
+    <div class="section-title-row">
+      <h2 class="section-title">Grup &amp; Topik</h2>
+      <button class="btn yellow" onclick="addGroup()">+ Tambah Grup</button>
     </div>
     <div class="card">
-      <input id="searchGroup" placeholder="Cari nama atau username/ID grup..." oninput="renderGroups()" style="margin-bottom:0" />
+      <input id="groupSearch" placeholder="Cari grup..." oninput="renderGroups()" style="margin-bottom:0" />
     </div>
-    <div id="groupsList"></div>
+    <div id="groupList"></div>
   </section>
 
-  <section id="tab-akun" class="tab-page">
-    <div class="section-head">
-      <h2>Akun Userbot</h2>
-      <button class="btn green" onclick="addAccountPrompt()">+ Tambah</button>
+  <!-- PAGE 3: AKUN -->
+  <section id="page-akun" class="page">
+    <div class="section-title-row">
+      <h2 class="section-title">Akun Userbot</h2>
+      <button class="btn green" onclick="addAccount()">+ Login</button>
     </div>
-    <div id="accountsList"></div>
+
+    <div class="card">
+      <label>URL API Backend / Worker (Opsional)</label>
+      <input id="apiUrlInput" placeholder="https://domain-worker-kamu.example.com" onchange="saveApiUrl()" style="margin-bottom:4px" />
+      <div class="hint">Jika kosong, data disimpan di perangkat ini. Jika diisi, perubahan dikirim ke endpoint /api/state &amp; /api/templates.</div>
+    </div>
+
+    <div id="accountList"></div>
   </section>
 
-  <div class="nav-wrap">
-    <div class="bottom-nav">
-      <button class="nav-btn active" data-tab="broadcast" onclick="switchTab('broadcast')">Broadcast</button>
-      <button class="nav-btn" data-tab="grup" onclick="switchTab('grup')">Grup</button>
-      <button class="nav-btn" data-tab="akun" onclick="switchTab('akun')">Akun</button>
+  <!-- BOTTOM NAV -->
+  <div class="nav-container">
+    <div class="nav-bar">
+      <button class="nav-item active" data-page="broadcast" onclick="switchPage('broadcast')">Broadcast</button>
+      <button class="nav-item" data-page="grup" onclick="switchPage('grup')">Grup</button>
+      <button class="nav-item" data-page="akun" onclick="switchPage('akun')">Akun</button>
     </div>
   </div>
 
-  <div id="tplModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="card-head">
-        <strong id="modalTitle" style="font-size:16px">Edit Template</strong>
-        <button class="btn white" onclick="closeTemplateModal()">Tutup</button>
+  <!-- MODAL EDIT / BARU TEMPLATE -->
+  <div id="editorModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="card-top" style="margin-bottom:8px">
+        <strong id="editorTitle" style="font-size:16px">Edit Template</strong>
+        <button class="btn white" onclick="closeEditor()">Tutup</button>
       </div>
-      <input type="hidden" id="editId" />
+
+      <input type="hidden" id="fId" />
       <label>Nama Template</label>
-      <input id="editName" placeholder="Contoh: Promo Jasa Share" />
+      <input id="fName" placeholder="Nama template" />
 
       <label>Akun Userbot</label>
-      <select id="editAccount"></select>
+      <select id="fAccount"></select>
 
-      <label>Isi Pesan</label>
-      <textarea id="editMessage" rows="3" placeholder="Tulis pesan broadcast..."></textarea>
+      <label>Mode</label>
+      <select id="fMode">
+        <option value="Kirim">Kirim</option>
+        <option value="Forward">Forward</option>
+      </select>
 
-      <label>Target Grup (pisahkan koma)</label>
-      <input id="editTargets" placeholder="@grup1, -1001234567890" />
+      <label>Pesan</label>
+      <textarea id="fMessage" rows="3" placeholder="Isi pesan broadcast..."></textarea>
+
+      <div class="section-title-row" style="margin:8px 0 6px">
+        <label style="margin:0">Grup Tujuan (<span id="selectedCount">0</span> dipilih)</label>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn white" style="padding:4px 8px;font-size:11px" onclick="selectAllTargets(true)">Pilih Semua</button>
+          <button type="button" class="btn red" style="padding:4px 8px;font-size:11px" onclick="selectAllTargets(false)">Reset</button>
+        </div>
+      </div>
+      <div id="targetPicker"></div>
 
       <div class="grid-2">
         <div>
           <label>Mode Jeda</label>
-          <select id="editDelayMode">
-            <option value="Instant">Instant (antar grup)</option>
-            <option value="Extra">Extra (antar putaran)</option>
+          <select id="fDelayMode">
+            <option value="Extra">Extra (jeda antar putaran)</option>
+            <option value="Instant">Instant (jeda tiap grup)</option>
           </select>
         </div>
         <div>
           <label>Durasi Jeda (detik)</label>
-          <input id="editDelaySec" type="number" min="5" value="300" />
+          <input id="fDelaySec" type="number" min="5" value="300" />
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top:6px">
-        <button class="btn red" id="btnDeleteTpl" onclick="deleteCurrentTemplate()">Hapus</button>
-        <button class="btn green" onclick="saveTemplateForm()">Simpan</button>
+      <div class="switch-row">
+        <span>Jadwal otomatis</span>
+        <input id="fSchedule" type="checkbox" style="width:auto;margin:0" />
+      </div>
+
+      <div class="grid-2" style="margin-top:10px">
+        <button type="button" class="btn red" id="btnDelete" onclick="deleteTemplate()">Hapus</button>
+        <button type="button" class="btn green" onclick="saveTemplate()">Simpan</button>
       </div>
     </div>
   </div>
 
-  <div id="logModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="card-head">
-        <strong style="font-size:16px">Log Aktivitas</strong>
-        <button class="btn white" onclick="closeLogModal()">Tutup</button>
+  <!-- MODAL LOG -->
+  <div id="logModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="card-top" style="margin-bottom:8px">
+        <strong style="font-size:16px">Log Template</strong>
+        <button class="btn white" onclick="closeLog()">Tutup</button>
       </div>
-      <div id="logContent"></div>
+      <div id="logBody"></div>
     </div>
   </div>
 
@@ -409,11 +444,12 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = "ubot_miniapp_state_v2";
+    const KEY_STATE = "panel_bc_state_v3";
+    const KEY_API = "panel_bc_api_url";
 
-    const DEFAULT_STATE = {
+    const INITIAL_DATA = {
       accounts: [
-        { id: "acc_1", name: "Akun Utama", phone: "+6281234567890", status: "Aktif" }
+        { id: "acc_1", name: "Akun Utama", phone: "+6281234567890", sessionCode: "S-MAIN01", status: "Broadcast" }
       ],
       groups: [
         { id: "@grup_target_1", name: "Grup Promo 1", type: "GR" },
@@ -422,95 +458,135 @@
       templates: [
         {
           id: "TP-9DFB4C",
+          bcId: "BC-35B9A61ADC",
           name: "Promo Jasa Share",
           accountId: "acc_1",
           mode: "Kirim",
           delayMode: "Extra",
           delaySec: 300,
-          active: true,
-          message: "Halo! Ini contoh pesan broadcast otomatis dari Mini App.",
-          targets: ["@grup_target_1", "-1001234567890"],
-          stats: { round: 12, success: 24, failed: 2 },
-          logs: [
-            "Putaran 12 selesai — 2 grup terkirim.",
-            "Template dijalankan."
-          ]
+          schedule: false,
+          active: false,
+          message: "Halo! Ini template broadcast otomatis.",
+          targets: ["@grup_target_1"],
+          stats: { round: 0, success: 0, failed: 0 },
+          logs: ["Template siap digunakan."]
         }
       ]
     };
 
-    function getState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
+    let currentDraftTargets = new Set();
+
+    function getApiUrl() {
+      return (localStorage.getItem(KEY_API) || "").trim().replace(/\/+$/, "");
     }
 
-    function setState(state) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveApiUrl() {
+      const val = document.getElementById("apiUrlInput").value.trim().replace(/\/+$/, "");
+      localStorage.setItem(KEY_API, val);
+      updateConnPill();
+      showToast(val ? "URL API disimpan" : "Mode lokal aktif");
+    }
+
+    function updateConnPill() {
+      const pill = document.getElementById("connPill");
+      pill.textContent = getApiUrl() ? "API TERHUBUNG" : "LOKAL";
+    }
+
+    function readLocal() {
+      const raw = localStorage.getItem(KEY_STATE);
+      if (!raw) {
+        localStorage.setItem(KEY_STATE, JSON.stringify(INITIAL_DATA));
+        return JSON.parse(JSON.stringify(INITIAL_DATA));
+      }
+      return JSON.parse(raw);
+    }
+
+    function writeLocal(data) {
+      localStorage.setItem(KEY_STATE, JSON.stringify(data));
+    }
+
+    async function syncAll() {
+      updateConnPill();
+      const api = getApiUrl();
+      if (api) {
+        try {
+          const res = await fetch(`${api}/api/state`);
+          if (res.ok) {
+            const remote = await res.json();
+            const merged = {
+              accounts: remote.accounts?.length ? remote.accounts : readLocal().accounts,
+              groups: remote.groups?.length ? remote.groups : readLocal().groups,
+              templates: remote.templates || []
+            };
+            writeLocal(merged);
+            showToast("Data tersinkron dari API");
+          }
+        } catch {
+          showToast("Gagal konek API, tampilkan data lokal");
+        }
+      }
       renderAll();
     }
 
-    function showToast(text) {
+    function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = text;
+      el.textContent = msg;
       el.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = "none"; }, 1800);
     }
 
-    function esc(str) {
-      return String(str || "")
+    function esc(s) {
+      return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-page").forEach((el) => el.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
-      document.getElementById("tab-" + tab).classList.add("active");
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    function switchPage(name) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.querySelector(`.nav-item[data-page="${name}"]`).classList.add("active");
     }
 
     function renderTemplates() {
-      const state = getState();
-      const wrap = document.getElementById("templatesList");
-      if (!state.templates.length) {
-        wrap.innerHTML = '<div class="card empty">Belum ada template. Tekan <b>+ Baru</b> untuk membuat.</div>';
+      const data = readLocal();
+      const wrap = document.getElementById("tplList");
+      if (!data.templates.length) {
+        wrap.innerHTML = '<div class="card" style="text-align:center">Belum ada template. Klik <b>+ Baru</b>.</div>';
         return;
       }
 
-      wrap.innerHTML = state.templates.map((t) => {
-        const acc = state.accounts.find((a) => a.id === t.accountId);
-        const accName = acc ? acc.name : "Akun Utama";
+      wrap.innerHTML = data.templates.map((t) => {
+        const acc = data.accounts.find((a) => a.id === t.accountId) || data.accounts[0];
+        const totalTargets = (t.targets || []).length;
         return `
           <div class="card">
-            <div class="card-head">
+            <div class="card-top">
               <div>
-                <div style="font-size:15px;font-weight:800">${esc(t.name)}</div>
-                <div style="font-size:12px;color:#52525b">${esc(accName)}</div>
+                <div style="font-size:15px;font-weight:900">${esc(t.name)}</div>
+                <div style="font-size:12px;color:#52525b;font-weight:700">${esc(acc?.name || "-")}</div>
               </div>
-              <span class="badge ${t.active ? "on" : "off"}">${t.active ? "Berjalan" : "Stop"}</span>
+              <span class="badge ${t.active ? "run" : "stop"}">${t.active ? "Berjalan" : "Stop"}</span>
             </div>
-            <div class="msg-preview">${esc(t.message)}</div>
-            <div class="meta-row"><span class="meta-label">ID Template</span><span class="meta-val">${esc(t.id)}</span></div>
-            <div class="meta-row"><span class="meta-label">Mode</span><span class="meta-val">${esc(t.mode || "Kirim")}</span></div>
-            <div class="meta-row"><span class="meta-label">Jeda</span><span class="meta-val">${esc(t.delayMode || "Extra")} · ${Number(t.delaySec || 300)} dtk</span></div>
-            <div class="meta-row"><span class="meta-label">Grup</span><span class="meta-val">${(t.targets || []).length} dipilih</span></div>
-            <div class="meta-row"><span class="meta-label">Progres</span><span class="meta-val">Putaran ${t.stats?.round || 0}</span></div>
-            <div class="meta-row"><span class="meta-label">Hasil</span><span class="meta-val" style="color:#15803d">✓ ${t.stats?.success || 0} <span style="color:#dc2626;margin-left:6px">✕ ${t.stats?.failed || 0}</span></span></div>
-            <div class="actions">
-              <button class="btn ${t.active ? "red" : "green"}" onclick="toggleTemplate('${esc(t.id)}')">${t.active ? "Stop" : "Start"}</button>
-              <button class="btn white" onclick="openTemplateModal('${esc(t.id)}')">Edit</button>
-              <button class="btn blue" onclick="openLogModal('${esc(t.id)}')">Log</button>
+
+            <div class="quote-box">${esc(t.message)}</div>
+
+            <div class="kv-row"><span class="kv-k">ID Template</span><span class="kv-v">${esc(t.id)}</span></div>
+            <div class="kv-row"><span class="kv-k">Akun</span><span class="kv-v">${esc(acc?.name || "-")}</span></div>
+            <div class="kv-row"><span class="kv-k">Mode</span><span class="kv-v">${esc(t.mode || "Kirim")}</span></div>
+            <div class="kv-row"><span class="kv-k">Jeda</span><span class="kv-v">${esc(t.delayMode || "Extra")} · ${Number(t.delaySec || 300)} dtk</span></div>
+            <div class="kv-row"><span class="kv-k">Grup</span><span class="kv-v">${totalTargets} dipilih</span></div>
+            <div class="kv-row"><span class="kv-k">ID BC</span><span class="kv-v">${esc(t.bcId || "-")}</span></div>
+            <div class="kv-row"><span class="kv-k">Progres</span><span class="kv-v">0/${totalTargets} · Putaran ${t.stats?.round || 0}</span></div>
+            <div class="kv-row"><span class="kv-k">Hasil</span><span class="kv-v"><span style="color:#15803d">✓ ${t.stats?.success || 0}</span> · <span style="color:#dc2626">✕ ${t.stats?.failed || 0}</span></span></div>
+
+            <div class="action-3">
+              <button class="btn ${t.active ? "red" : "green"}" onclick="toggleRun('${esc(t.id)}')">${t.active ? "Stop" : "Start"}</button>
+              <button class="btn white" onclick="openEditor('${esc(t.id)}')">Edit</button>
+              <button class="btn blue" onclick="openLog('${esc(t.id)}')">Log</button>
             </div>
           </div>
         `;
@@ -518,203 +594,289 @@
     }
 
     function renderGroups() {
-      const state = getState();
-      const q = (document.getElementById("searchGroup").value || "").toLowerCase();
-      const list = state.groups.filter((g) =>
+      const data = readLocal();
+      const q = (document.getElementById("groupSearch").value || "").toLowerCase();
+      const filtered = data.groups.filter((g) =>
         g.name.toLowerCase().includes(q) || g.id.toLowerCase().includes(q)
       );
-      const wrap = document.getElementById("groupsList");
-      if (!list.length) {
-        wrap.innerHTML = '<div class="card empty">Grup tidak ditemukan.</div>';
+      const wrap = document.getElementById("groupList");
+      if (!filtered.length) {
+        wrap.innerHTML = '<div class="card" style="text-align:center">Tidak ada grup.</div>';
         return;
       }
-      wrap.innerHTML = list.map((g, idx) => `
-        <div class="group-item">
-          <div>
-            <div class="group-name">${esc(g.name)}</div>
-            <div class="group-id">${esc(g.type || "GR")} · ${esc(g.id)}</div>
+      wrap.innerHTML = filtered.map((g) => {
+        const realIdx = data.groups.findIndex((x) => x.id === g.id && x.name === g.name);
+        return `
+          <div class="target-item">
+            <div>
+              <div style="font-size:13px;font-weight:800">${esc(g.name)}</div>
+              <div style="font-size:11px;color:#52525b"><span class="badge tag">${esc(g.type || "GR")}</span> ${esc(g.id)}</div>
+            </div>
+            <button class="btn red" onclick="deleteGroup(${realIdx})">Hapus</button>
           </div>
-          <button class="btn red" onclick="removeGroup(${idx})">Hapus</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderAccounts() {
-      const state = getState();
-      const wrap = document.getElementById("accountsList");
-      if (!state.accounts.length) {
-        wrap.innerHTML = '<div class="card empty">Belum ada akun userbot.</div>';
-        return;
-      }
-      wrap.innerHTML = state.accounts.map((a, idx) => `
+      const data = readLocal();
+      const wrap = document.getElementById("accountList");
+      wrap.innerHTML = data.accounts.map((a, i) => `
         <div class="card">
-          <div class="card-head">
+          <div class="card-top">
             <div>
-              <div style="font-size:15px;font-weight:800">${esc(a.name)}</div>
-              <div style="font-size:12px;color:#52525b">${esc(a.phone || "-")}</div>
+              <div style="font-size:15px;font-weight:900">${esc(a.name)}</div>
+              <div style="font-size:12px;color:#52525b">ID ${esc(a.id)}</div>
             </div>
-            <span class="badge info">${esc(a.status || "Aktif")}</span>
+            <span class="badge run">${esc(a.status || "Broadcast")}</span>
           </div>
-          <div class="meta-row"><span class="meta-label">ID Akun</span><span class="meta-val">${esc(a.id)}</span></div>
+          <div class="kv-row" style="margin-top:8px"><span class="kv-k">Sesi</span><span class="kv-v">${esc(a.sessionCode || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k">Telepon</span><span class="kv-v">${esc(a.phone || "-")}</span></div>
           <div style="margin-top:10px;display:flex;justify-content:flex-end">
-            <button class="btn red" onclick="removeAccount(${idx})">Hapus Akun</button>
+            <button class="btn red" onclick="deleteAccount(${i})">Hapus</button>
           </div>
         </div>
       `).join("");
     }
 
-    function toggleTemplate(id) {
-      const state = getState();
-      const tpl = state.templates.find((t) => t.id === id);
+    function renderTargetPicker() {
+      const data = readLocal();
+      const wrap = document.getElementById("targetPicker");
+      document.getElementById("selectedCount").textContent = currentDraftTargets.size;
+      if (!data.groups.length) {
+        wrap.innerHTML = '<div class="hint">Belum ada grup. Tambahkan grup di tab Grup.</div>';
+        return;
+      }
+      wrap.innerHTML = data.groups.map((g) => {
+        const checked = currentDraftTargets.has(g.id);
+        return `
+          <div class="target-item">
+            <div>
+              <div style="font-size:12.5px;font-weight:800">${esc(g.name)}</div>
+              <div style="font-size:11px;color:#52525b">${esc(g.id)}</div>
+            </div>
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleDraftTarget('${esc(g.id)}', this.checked)" style="width:auto;margin:0" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleDraftTarget(gid, checked) {
+      if (checked) currentDraftTargets.add(gid);
+      else currentDraftTargets.delete(gid);
+      document.getElementById("selectedCount").textContent = currentDraftTargets.size;
+    }
+
+    function selectAllTargets(all) {
+      const data = readLocal();
+      currentDraftTargets.clear();
+      if (all) data.groups.forEach((g) => currentDraftTargets.add(g.id));
+      renderTargetPicker();
+    }
+
+    async function toggleRun(id) {
+      const data = readLocal();
+      const tpl = data.templates.find((t) => t.id === id);
       if (!tpl) return;
       tpl.active = !tpl.active;
       tpl.logs = tpl.logs || [];
-      tpl.logs.unshift(`${new Date().toLocaleTimeString("id-ID")} — ${tpl.active ? "Broadcast dijalankan" : "Broadcast dihentikan"}.`);
-      setState(state);
+      tpl.logs.unshift(`${new Date().toLocaleTimeString("id-ID")} — ${tpl.active ? "Mulai (Berjalan)" : "Dihentikan (Stop)"}`);
+      writeLocal(data);
+      renderTemplates();
+
+      const api = getApiUrl();
+      if (api) {
+        try {
+          await fetch(`${api}/api/templates/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ active: tpl.active })
+          });
+        } catch {}
+      }
       showToast(tpl.active ? "Template berjalan" : "Template dihentikan");
     }
 
-    function openTemplateModal(id) {
-      const state = getState();
-      const select = document.getElementById("editAccount");
-      select.innerHTML = state.accounts.map((a) =>
-        `<option value="${esc(a.id)}">${esc(a.name)}</option>`
-      ).join("");
+    function openEditor(id) {
+      const data = readLocal();
+      const accSelect = document.getElementById("fAccount");
+      accSelect.innerHTML = data.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
 
-      const tpl = id ? state.templates.find((t) => t.id === id) : null;
-      document.getElementById("modalTitle").textContent = tpl ? "Edit Template" : "Template Baru";
-      document.getElementById("editId").value = tpl ? tpl.id : "";
-      document.getElementById("editName").value = tpl ? tpl.name : "";
-      document.getElementById("editAccount").value = tpl ? tpl.accountId : (state.accounts[0]?.id || "");
-      document.getElementById("editMessage").value = tpl ? tpl.message : "";
-      document.getElementById("editTargets").value = tpl ? (tpl.targets || []).join(", ") : "";
-      document.getElementById("editDelayMode").value = tpl ? (tpl.delayMode || "Extra") : "Extra";
-      document.getElementById("editDelaySec").value = tpl ? Number(tpl.delaySec || 300) : 300;
-      document.getElementById("btnDeleteTpl").style.display = tpl ? "block" : "none";
-      document.getElementById("tplModal").classList.add("open");
+      const tpl = id ? data.templates.find((t) => t.id === id) : null;
+      document.getElementById("editorTitle").textContent = tpl ? "Edit Template" : "Template Baru";
+      document.getElementById("fId").value = tpl ? tpl.id : "";
+      document.getElementById("fName").value = tpl ? tpl.name : "";
+      document.getElementById("fAccount").value = tpl ? tpl.accountId : (data.accounts[0]?.id || "acc_1");
+      document.getElementById("fMode").value = tpl ? (tpl.mode || "Kirim") : "Kirim";
+      document.getElementById("fMessage").value = tpl ? tpl.message : "";
+      document.getElementById("fDelayMode").value = tpl ? (tpl.delayMode || "Extra") : "Extra";
+      document.getElementById("fDelaySec").value = tpl ? Number(tpl.delaySec || 300) : 300;
+      document.getElementById("fSchedule").checked = Boolean(tpl?.schedule);
+      document.getElementById("btnDelete").style.display = tpl ? "block" : "none";
+
+      currentDraftTargets = new Set(tpl ? (tpl.targets || []) : []);
+      renderTargetPicker();
+      document.getElementById("editorModal").classList.add("open");
     }
 
-    function closeTemplateModal() {
-      document.getElementById("tplModal").classList.remove("open");
+    function closeEditor() {
+      document.getElementById("editorModal").classList.remove("open");
     }
 
-    function saveTemplateForm() {
-      const state = getState();
-      const id = document.getElementById("editId").value;
-      const name = document.getElementById("editName").value.trim();
-      const accountId = document.getElementById("editAccount").value;
-      const message = document.getElementById("editMessage").value;
-      const targets = document.getElementById("editTargets").value
-        .split(",").map((s) => s.trim()).filter(Boolean);
-      const delayMode = document.getElementById("editDelayMode").value;
-      const delaySec = Math.max(5, Number(document.getElementById("editDelaySec").value) || 300);
+    async function saveTemplate() {
+      const data = readLocal();
+      const id = document.getElementById("fId").value;
+      const name = document.getElementById("fName").value.trim();
+      const accountId = document.getElementById("fAccount").value;
+      const mode = document.getElementById("fMode").value;
+      const message = document.getElementById("fMessage").value;
+      const delayMode = document.getElementById("fDelayMode").value;
+      const delaySec = Math.max(5, Number(document.getElementById("fDelaySec").value) || 300);
+      const schedule = document.getElementById("fSchedule").checked;
+      const targets = Array.from(currentDraftTargets);
 
       if (!name || !message) {
-        alert("Nama template dan isi pesan wajib diisi.");
+        alert("Nama template dan pesan wajib diisi.");
         return;
       }
 
+      let savedObj;
       if (id) {
-        const tpl = state.templates.find((t) => t.id === id);
-        if (tpl) {
-          tpl.name = name;
-          tpl.accountId = accountId;
-          tpl.message = message;
-          tpl.targets = targets;
-          tpl.delayMode = delayMode;
-          tpl.delaySec = delaySec;
+        savedObj = data.templates.find((t) => t.id === id);
+        if (savedObj) {
+          savedObj.name = name;
+          savedObj.accountId = accountId;
+          savedObj.mode = mode;
+          savedObj.message = message;
+          savedObj.delayMode = delayMode;
+          savedObj.delaySec = delaySec;
+          savedObj.schedule = schedule;
+          savedObj.targets = targets;
+          savedObj.logs = savedObj.logs || [];
+          savedObj.logs.unshift(`${new Date().toLocaleTimeString("id-ID")} — Template diperbarui.`);
         }
       } else {
-        const newId = "TP-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-        state.templates.unshift({
-          id: newId,
+        savedObj = {
+          id: "TP-" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+          bcId: "BC-" + Math.random().toString(36).substring(2, 12).toUpperCase(),
           name,
           accountId,
-          mode: "Kirim",
+          mode,
           delayMode,
           delaySec,
+          schedule,
           active: false,
           message,
           targets,
           stats: { round: 0, success: 0, failed: 0 },
           logs: [`${new Date().toLocaleTimeString("id-ID")} — Template dibuat.`]
-        });
+        };
+        data.templates.unshift(savedObj);
       }
 
-      closeTemplateModal();
-      setState(state);
+      writeLocal(data);
+      closeEditor();
+      renderTemplates();
+
+      const api = getApiUrl();
+      if (api && savedObj) {
+        try {
+          if (id) {
+            await fetch(`${api}/api/templates/${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(savedObj)
+            });
+          } else {
+            await fetch(`${api}/api/templates`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(savedObj)
+            });
+          }
+        } catch {}
+      }
       showToast("Template disimpan");
     }
 
-    function deleteCurrentTemplate() {
-      const id = document.getElementById("editId").value;
+    function deleteTemplate() {
+      const id = document.getElementById("fId").value;
       if (!id) return;
-      const state = getState();
-      state.templates = state.templates.filter((t) => t.id !== id);
-      closeTemplateModal();
-      setState(state);
+      const data = readLocal();
+      data.templates = data.templates.filter((t) => t.id !== id);
+      writeLocal(data);
+      closeEditor();
+      renderTemplates();
       showToast("Template dihapus");
     }
 
-    function openLogModal(id) {
-      const state = getState();
-      const tpl = state.templates.find((t) => t.id === id);
-      const logs = (tpl && tpl.logs) || [];
-      document.getElementById("logContent").innerHTML = logs.length
-        ? logs.map((l) => `<div class="meta-row"><span>${esc(l)}</span></div>`).join("")
-        : '<div class="empty">Belum ada log.</div>';
+    function openLog(id) {
+      const data = readLocal();
+      const tpl = data.templates.find((t) => t.id === id);
+      const logs = tpl?.logs || [];
+      document.getElementById("logBody").innerHTML = logs.length
+        ? logs.map((l) => `<div class="kv-row"><span>${esc(l)}</span></div>`).join("")
+        : '<div class="hint">Belum ada log.</div>';
       document.getElementById("logModal").classList.add("open");
     }
 
-    function closeLogModal() {
+    function closeLog() {
       document.getElementById("logModal").classList.remove("open");
     }
 
-    function addGroupPrompt() {
-      const name = prompt("Nama Grup:");
+    function addGroup() {
+      const name = prompt("Nama Grup / Channel:");
       if (!name) return;
-      const id = prompt("Username atau ID Grup (contoh: @grup_promo atau -100123456):");
+      const id = prompt("Username atau ID (contoh: @grup_promo atau -100123456):");
       if (!id) return;
-      const state = getState();
-      state.groups.push({ id: id.trim(), name: name.trim(), type: id.startsWith("@") ? "CH/GR" : "GR" });
-      setState(state);
+      const data = readLocal();
+      data.groups.push({ id: id.trim(), name: name.trim(), type: id.trim().startsWith("@") ? "GR" : "ID" });
+      writeLocal(data);
+      renderGroups();
       showToast("Grup ditambahkan");
     }
 
-    function removeGroup(idx) {
-      const state = getState();
-      state.groups.splice(idx, 1);
-      setState(state);
+    function deleteGroup(idx) {
+      if (idx < 0) return;
+      const data = readLocal();
+      data.groups.splice(idx, 1);
+      writeLocal(data);
+      renderGroups();
       showToast("Grup dihapus");
     }
 
-    function addAccountPrompt() {
+    function addAccount() {
       const name = prompt("Nama Akun:");
       if (!name) return;
-      const phone = prompt("Nomor HP (contoh: +6281234567890):") || "-";
-      const state = getState();
-      state.accounts.push({
+      const phone = prompt("Nomor HP (+62...):") || "-";
+      const data = readLocal();
+      data.accounts.push({
         id: "acc_" + Math.random().toString(36).substring(2, 6),
         name: name.trim(),
         phone: phone.trim(),
-        status: "Aktif"
+        sessionCode: "S-" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        status: "Broadcast"
       });
-      setState(state);
+      writeLocal(data);
+      renderAccounts();
       showToast("Akun ditambahkan");
     }
 
-    function removeAccount(idx) {
-      const state = getState();
-      if (state.accounts.length <= 1) {
+    function deleteAccount(idx) {
+      const data = readLocal();
+      if (data.accounts.length <= 1) {
         alert("Minimal harus ada 1 akun.");
         return;
       }
-      state.accounts.splice(idx, 1);
-      setState(state);
+      data.accounts.splice(idx, 1);
+      writeLocal(data);
+      renderAccounts();
       showToast("Akun dihapus");
     }
 
     function renderAll() {
+      document.getElementById("apiUrlInput").value = getApiUrl();
+      updateConnPill();
       renderTemplates();
       renderGroups();
       renderAccounts();
